@@ -38,7 +38,13 @@ pre.textContent = await markdown;
 document.body.append(pre);
 
 document.body.innerHTML = `<main class="markdown-body">${(await marked).parse(await markdown)}</main>`;
-document.querySelectorAll('a').forEach(link => {link.target = '_blank'});
+const base = new URL(path, location.href);
+
+document.querySelectorAll('a').forEach(link => {
+	const href = link.getAttribute('href');
+	if (href && !href.startsWith('#')) link.href = new URL(href, base);
+	link.target = '_blank';
+});
 
 function getFlag(code) {
 	return code.classList[0].replace(/^language-/, '').toLowerCase();
